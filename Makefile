@@ -59,7 +59,11 @@ provision:
 .PHONY: dep
 dep: brew python ansible
 
+.PHONY: hooks
+hooks:
+	git config core.hooksPath .githooks
+
 .PHONY: all
-all: dep lint provision
+all: dep hooks lint provision
 
 .DEFAULT_GOAL=all

@@ -27,17 +27,6 @@
         path: ~/.config/fish
         state: directory
 
-    - name: Obtain path to fish
-      ansible.builtin.shell: which fish
-      register: fish_path
-      changed_when: false
-      check_mode: false
-
-    - name: Set ansible_shell_executable to fish
-      ansible.builtin.set_fact:
-        ansible_shell_executable: '{{ fish_path.stdout }}'
-        ansible_shell_type: fish
-
     - name: Create functions dir
       ansible.builtin.file:
         path: ~/.config/fish/functions
@@ -51,11 +40,3 @@
       until: download_result is succeeded
       retries: 3
       delay: 5
-
-    - name: Install fish plugins
-      ansible.builtin.shell: fisher update
-      changed_when: false
-
-    - name: Reflect config.fish
-      ansible.builtin.shell: source ~/.config/fish/config.fish
-      changed_when: false

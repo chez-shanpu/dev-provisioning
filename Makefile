@@ -30,10 +30,6 @@ brew-Darwin:
 .PHONY: brew
 brew: brew-$(UNAME)
 
-.PHONY: age
-age: 
-	brew install age
-
 python-Linux:
 	sudo apt-get update
 	sudo apt-get install -y python3
@@ -61,7 +57,7 @@ provision:
 	ansible-playbook $(PLAYBOOK_OPTS) -e "ansible_user=$(shell whoami)" ./dev-provisioning.yaml
 
 .PHONY: dep
-dep: brew age python ansible
+dep: brew python ansible
 
 .PHONY: all
 all: dep lint provision

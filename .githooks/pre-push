@@ -1,0 +1,45 @@
+#!/bin/sh
+# Block the push if betterleaks finds a secret in the pushed commits.
+# Enable with `make hooks`; skip with `git push --no-verify`.
+
+remote="$1"
+zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+
+# GUI git clients may not have aqua's bin dir on PATH.
+if ! command -v betterleaks >/dev/null 2>&1 && command -v aqua >/dev/null 2>&1; then
+	PATH="$(aqua root-dir)/bin:$PATH"
+fi
+if ! command -v betterleaks >/dev/null 2>&1; then
+	echo "pre-push: betterleaks not found. Run 'aqua i -l' at the repository root." >&2
+	echo "pre-push: To push without scanning, use 'git push --no-verify'." >&2
+	exit 1
+fi
+
+# Not 1, so that leaks are distinguishable from betterleaks' own errors.
+leak_code=2
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+	[ "$local_sha" = "$zero" ] && continue
+
+	if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+		# New branch, or remote tip not fetched: scan commits on no remote.
+		range="$local_sha --not --remotes=$remote"
+	else
+		range="$remote_sha..$local_sha"
+	fi
+
+	echo "pre-push: Scanning $local_ref -> $remote_ref with betterleaks" >&2
+	betterleaks git --no-banner --redact -v --exit-code "$leak_code" --log-opts="$range" .
+	rc=$?
+	if [ "$rc" -eq "$leak_code" ]; then
+		echo "pre-push: Push blocked: possible secrets found." >&2
+		echo "pre-push: If these are false positives, add each Fingerprint printed by this command to .betterleaksignore, one per line:" >&2
+		echo "  betterleaks git --no-banner --redact --exit-code 0 --log-opts=\"$range\" -r - -f json . | jq -r '.[].Fingerprint'" >&2
+		status=1
+	elif [ "$rc" -ne 0 ]; then
+		echo "pre-push: Push blocked: betterleaks failed (exit $rc)." >&2
+		status=1
+	fi
+done
+
+exit "$status"

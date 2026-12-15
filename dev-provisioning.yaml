@@ -9,9 +9,6 @@
     tags: mac
     when: ansible_os_family == "Darwin"
 
-  - name: dotfiles
-    tags: dotfiles
-
   - name: fish
     tags: fish
 

@@ -54,6 +54,21 @@ The `homebrew` role installs whatever `brew bundle check` reports missing; it do
 - `lint` checks that `.github/workflows/actions.lock` and `aqua-checksums.json` are up to date, then runs `make deps lint`.
 - `provision` runs `make bootstrap deps provision idempotence` on Ubuntu and macOS.
 
+## Testing on a VM
+
+`test/Makefile` runs the playbook on a fresh Ubuntu VM with [lima](https://lima-vm.io/), as on a new machine:
+
+```sh
+$ make -C test         # create and start the VM, then run the test
+$ make -C test test    # run the test again on the same VM
+$ make -C test clean   # delete the VM
+```
+
+- The VM runs the Ubuntu release of CI's `ubuntu-latest` (`VM_TEMPLATE`), on the host's architecture. CI covers x86_64 only; set `VM_ARCH=x86_64` to match it.
+- It mounts only this repository, read-only. `make -C test test` copies the working tree, uncommitted changes included, into the VM and runs `make bootstrap deps provision idempotence` there.
+
+## Pinned actions
+
 The actions the workflows use are pinned to commits in `.github/workflows/actions.lock`.
 After changing a `uses:` line, regenerate it with [`gh actions-lock`](https://github.com/github/gh-actions-lock) (`gh extension install github/gh-actions-lock`).
 

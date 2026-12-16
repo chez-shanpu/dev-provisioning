@@ -13,6 +13,11 @@
   'github-actions': {
     enabled: false,
   },
+  // The mise role installs this file as a conf.d fragment, which the
+  // mise manager's default patterns do not match.
+  mise: {
+    managerFilePatterns: ['/^roles/mise/files/[^/]+\\.toml$/'],
+  },
   lockFileMaintenance: {
     enabled: true,
     schedule: ['before 9am on the first day of the month'],
@@ -43,6 +48,10 @@
     {
       groupName: 'Python tools',
       matchManagers: ['pep621', 'pyenv'],
+    },
+    {
+      groupName: 'mise tools',
+      matchManagers: ['mise'],
     },
     {
       groupName: 'Ansible collections',

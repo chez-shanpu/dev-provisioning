@@ -71,8 +71,13 @@ jobs:
       - name: Bootstrap
         run: make bootstrap deps
       - name: Provision
+        env:
+          # mise and brew read GitHub releases; avoid the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: make provision PLAYBOOK_OPTS=-v
       - name: Idempotence Test
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: make idempotence PLAYBOOK_OPTS=-v IDEMPOTENCE_LOG=idempotence-out-${{ matrix.platform }}.txt
       - name: Archive Idempotence Test output
         if: always()

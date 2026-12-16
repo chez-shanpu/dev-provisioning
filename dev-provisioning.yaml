@@ -9,6 +9,9 @@
     - role: homebrew
       tags: homebrew
 
+    - role: mise
+      tags: mise
+
     - role: mac
       tags: mac
       when: ansible_os_family == "Darwin"
@@ -24,12 +27,6 @@
 
     - role: font
       tags: font
-
-    - role: go
-      tags: go
-
-    - role: kubernetes
-      tags: kubernetes
 
     - role: ai
       tags: ai

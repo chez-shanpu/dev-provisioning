@@ -4,6 +4,7 @@ Ansible playbook that installs tools and applies OS settings on my development m
 
 Configuration files are not managed here.
 They live in [chez-shanpu/dotfiles](https://github.com/chez-shanpu/dotfiles) and are set up separately with chezmoi.
+The one exception is the list of language runtimes and tools for mise (see [Runtimes](#runtimes)), so that the playbook alone installs them.
 
 ## Usage
 
@@ -39,6 +40,13 @@ The `homebrew` role installs whatever `brew bundle check` reports missing; it do
 - `make brew-check` compares the Brewfile with this machine: what is missing, and what is installed but not listed. It changes nothing.
 - Add a package with `brew bundle add --file=Brewfile <name>` (`--cask`, `--uv` for the other kinds), or by editing the Brewfile.
 
+## Runtimes
+
+[mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
+
+- The `mise` role copies that file to `~/.config/mise/conf.d/dev-provisioning.toml` and runs `mise install` when something is missing. `~/.config/mise/config.toml` overrides it and is left to `mise use -g` and the dotfiles.
+- Activating mise in the shell (`mise activate fish`) belongs to the dotfiles.
+
 ## CI
 
 `.github/workflows/ansible.yaml` runs on pull requests, on pushes to main, and weekly:
@@ -58,6 +66,7 @@ Dependabot updates the GitHub Actions weekly, and regenerates the matching entri
 - aqua packages (`aqua.yaml` and `aqua-checksums.json`). After editing `aqua.yaml` by hand, run `aqua update-checksum -prune`.
 - ansible-core, ansible-lint and Python (`pyproject.toml`, `uv.lock`, `.python-version`).
 - Ansible collections (`requirements.yml`).
+- The runtimes for mise (`roles/mise/files/dev-provisioning.toml`).
 - Its own image (`.github/workflows/renovate.yaml`).
 
 Neither of them merges automatically, and both wait 7 days after a release before proposing it.

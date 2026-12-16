@@ -1,0 +1,32 @@
+---
+- name: Get the Homebrew prefix
+  ansible.builtin.command: brew --prefix
+  register: homebrew_prefix
+  changed_when: false
+  check_mode: false
+
+- name: Install the packages in the Brewfile
+  environment:
+    # brew bundle runs the first uv on PATH for the uv entries. Put
+    # Homebrew's bin first: aqua's uv shim, which the Makefile puts
+    # first, cannot find aqua in the environment brew runs it with.
+    PATH: "{{ homebrew_prefix.stdout }}/bin:{{ ansible_env.PATH }}"
+  block:
+    - name: Check the Brewfile
+      ansible.builtin.command:
+        cmd: brew bundle check --no-upgrade --file={{ playbook_dir }}/Brewfile
+      register: homebrew_bundle_check
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Update Homebrew
+      community.general.homebrew:
+        update_homebrew: true
+      when: homebrew_bundle_check.rc != 0
+
+    - name: Install the Brewfile
+      ansible.builtin.command:
+        cmd: brew bundle install --no-upgrade --file={{ playbook_dir }}/Brewfile
+      changed_when: true
+      when: homebrew_bundle_check.rc != 0

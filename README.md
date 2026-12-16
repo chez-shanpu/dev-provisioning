@@ -24,11 +24,20 @@ $ make PLAYBOOK_OPTS="--ask-become-pass"
 `make idempotence` runs the playbook again and fails if anything changed.
 CI runs it after `provision`.
 
-Run only some roles with tags:
+Run only some roles with tags.
+Packages are installed by the `homebrew` role, so add its tag when the other roles need them:
 
 ```sh
-$ make provision PLAYBOOK_OPTS="--ask-become-pass --tags fish,tmux"
+$ make provision PLAYBOOK_OPTS="--ask-become-pass --tags homebrew,fish"
 ```
+
+## Homebrew packages
+
+`Brewfile` lists the formulae, casks and uv tools, with the macOS-only ones under `if OS.mac?`.
+The `homebrew` role installs whatever `brew bundle check` reports missing; it does not upgrade or remove anything.
+
+- `make brew-check` compares the Brewfile with this machine: what is missing, and what is installed but not listed. It changes nothing.
+- Add a package with `brew bundle add --file=Brewfile <name>` (`--cask`, `--uv` for the other kinds), or by editing the Brewfile.
 
 ## CI
 

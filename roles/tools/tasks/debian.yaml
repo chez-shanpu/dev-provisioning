@@ -23,25 +23,3 @@
   ansible.builtin.apt:
     upgrade: safe
   changed_when: false
-
-- name: Update homebrew
-  changed_when: false
-  community.general.homebrew:
-    update_homebrew: true
-
-- name: Install tools by brew
-  community.general.homebrew:
-    name:
-      - aqua
-      - asdf
-      - bat
-      - direnv
-      - duf
-      - eza
-      - fd
-      - gh
-      - ghq
-      - node
-      - peco
-      - ripgrep
-      - uv

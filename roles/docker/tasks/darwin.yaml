@@ -1,4 +1,0 @@
----
-- name: Install docker
-  community.general.homebrew_cask:
-    name: 'docker-desktop'

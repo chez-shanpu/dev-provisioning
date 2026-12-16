@@ -6,6 +6,9 @@
     - role: tools
       tags: tools
 
+    - role: homebrew
+      tags: homebrew
+
     - role: mac
       tags: mac
       when: ansible_os_family == "Darwin"
@@ -27,12 +30,6 @@
 
     - role: kubernetes
       tags: kubernetes
-
-    - role: neovim
-      tags: neovim
-
-    - role: tmux
-      tags: tmux
 
     - role: ai
       tags: ai

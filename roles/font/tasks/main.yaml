@@ -1,8 +1,5 @@
 ---
-- name: Setup font in Darwin
-  ansible.builtin.include_tasks: darwin.yaml
-  when: ansible_os_family == "Darwin"
-
+# Fonts for macOS are in the Brewfile.
 - name: Setup font in Debian
   ansible.builtin.include_tasks: debian.yaml
   when: ansible_os_family == "Debian"

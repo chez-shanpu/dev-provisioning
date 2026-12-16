@@ -89,3 +89,12 @@ idempotence:
 .PHONY: hooks
 hooks:
 	git config core.hooksPath .githooks
+
+# Compare the Brewfile with this machine: what is missing, then what is
+# installed but not in the Brewfile. Nothing is installed or removed.
+# Homebrew's bin comes first so that brew bundle runs Homebrew's uv, not
+# aqua's shim (see roles/homebrew).
+.PHONY: brew-check
+brew-check:
+	PATH="$$($(BREW) --prefix)/bin:$$PATH" $(BREW) bundle check --no-upgrade --verbose --file=Brewfile || true
+	PATH="$$($(BREW) --prefix)/bin:$$PATH" $(BREW) bundle cleanup --file=Brewfile

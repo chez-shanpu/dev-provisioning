@@ -1,8 +1,4 @@
 ---
-- name: Install tools in Darwin
-  ansible.builtin.include_tasks: darwin.yaml
-  when: ansible_os_family == "Darwin"
-
 - name: Install tools in Debian
   ansible.builtin.include_tasks: debian.yaml
   when: ansible_os_family == "Debian"

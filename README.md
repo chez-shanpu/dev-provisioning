@@ -30,6 +30,20 @@ Run only some roles with tags:
 $ make provision PLAYBOOK_OPTS="--ask-become-pass --tags fish,tmux"
 ```
 
+## CI
+
+`.github/workflows/ansible.yaml` runs on pull requests, on pushes to main, and weekly:
+
+- `lint` checks that `.github/workflows/actions.lock` and `aqua-checksums.json` are up to date, then runs `make deps lint`.
+- `provision` runs `make bootstrap deps provision idempotence` on Ubuntu and macOS.
+
+The actions the workflows use are pinned to commits in `.github/workflows/actions.lock`.
+After changing a `uses:` line, regenerate it with [`gh actions-lock`](https://github.com/github/gh-actions-lock) (`gh extension install github/gh-actions-lock`).
+
+## Dependency updates
+
+Dependabot updates the GitHub Actions weekly, and regenerates the matching entries in `actions.lock` in the same pull request (`.github/dependabot.yml`).
+
 ## Secret scanning
 
 `git push` runs [betterleaks](https://github.com/betterleaks/betterleaks) on the commits being pushed via `.githooks/pre-push`, and blocks the push if it finds a secret.

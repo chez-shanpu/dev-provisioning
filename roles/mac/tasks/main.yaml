@@ -1,3 +1,4 @@
+---
 - name: Use Dark mode
   community.general.osx_defaults:
     key: AppleInterfaceStyle
@@ -39,47 +40,49 @@
 
 - name: Automatically open a new Finder window when a volume is mounted
   block:
-  - name: Set auto-open-ro-root to true
-    community.general.osx_defaults:
-      domain: com.apple.frameworks.diskimages
-      key: auto-open-ro-root
-      type: bool
-      value: true
-      state: present
+    - name: Set auto-open-ro-root to true
+      community.general.osx_defaults:
+        domain: com.apple.frameworks.diskimages
+        key: auto-open-ro-root
+        type: bool
+        value: true
+        state: present
 
-  - name: Set auto-open-rw-root to true
-    community.general.osx_defaults:
-      domain: com.apple.frameworks.diskimages
-      key: auto-open-rw-root
-      type: bool
-      value: true
-      state: present
+    - name: Set auto-open-rw-root to true
+      community.general.osx_defaults:
+        domain: com.apple.frameworks.diskimages
+        key: auto-open-rw-root
+        type: bool
+        value: true
+        state: present
 
-  - name: Set OpenWindowForNewRemovableDisk to true
-    community.general.osx_defaults:
-      domain: com.apple.finder
-      key: OpenWindowForNewRemovableDisk
-      type: bool
-      value: true
-      state: present
+    - name: Set OpenWindowForNewRemovableDisk to true
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: OpenWindowForNewRemovableDisk
+        type: bool
+        value: true
+        state: present
 
 - name: Set HOME dir as the default location for new Finder windows
   block:
-  - name: Set NewWindowTarget
-    community.general.osx_defaults:
-      domain: com.apple.finder
-      key: NewWindowTarget
-      type: string
-      value: "PfDe"
-      state: present
+    - name: Set NewWindowTarget
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: NewWindowTarget
+        type: string
+        value: "PfDe"
+        state: present
 
-  - name: Set NewWindowTargetPath
-    community.general.osx_defaults:
-      domain: com.apple.finder
-      key: NewWindowTargetPath
-      type: string
-      value: "file://${HOME}/"
-      state: present
+    # osx_defaults passes the value to `defaults write` without a shell,
+    # so it must be expanded here rather than written as ${HOME}.
+    - name: Set NewWindowTargetPath
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: NewWindowTargetPath
+        type: string
+        value: "file://{{ ansible_env.HOME }}/"
+        state: present
 
 - name: Show Status bar in Finder
   community.general.osx_defaults:
@@ -113,15 +116,22 @@
     value: "TRUE"
     state: present
 
-- name: Date format
+# The menu bar clock no longer reads DateFormat; it is set with these keys.
+- name: Configure the menu bar clock
   community.general.osx_defaults:
     domain: com.apple.menuextra.clock
-    key: DateFormat
-    type: string
-    value: "M\\U6708d\\U65e5(EEE)  H:mm:ss"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
     state: present
-  # This is a workaround for idempotency issue with the date format.
-  changed_when: false
+  loop:
+    - { key: Show24Hour, type: bool, value: true }
+    - { key: ShowDayOfWeek, type: bool, value: true }
+    - { key: ShowSeconds, type: bool, value: true }
+    # 0: when space allows, 1: always, 2: never
+    - { key: ShowDate, type: int, value: 0 }
+  loop_control:
+    label: "{{ item.key }}"
 
 - name: Key repeat
   community.general.osx_defaults:

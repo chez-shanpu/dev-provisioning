@@ -7,38 +7,81 @@ on:
     branches:
       - main
   schedule:
-    - cron: '0 0 * * *'
+    # Weekly, to catch breakage from upstream packages.
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
+      - name: Install aqua
+        uses: aquaproj/aqua-installer@v4.2.0
+        with:
+          aqua_version: v2.66.1
+          enable_aqua_install: "false"
+      - name: Check that aqua-checksums.json is up to date
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          aqua update-checksum -prune
+          git diff --exit-code aqua-checksums.json
+      - name: Install aqua packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: aqua i
+      - name: Install dependencies
+        run: make deps
+      - name: Lint
+        run: make lint
+
+  provision:
+    needs: lint
     strategy:
       fail-fast: false
       matrix:
-        platform: [
-          ubuntu-latest,
-          macos-latest
-        ]
+        platform:
+          - ubuntu-latest
+          - macos-latest
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
     env:
       ANSIBLE_FORCE_COLOR: 1
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Install homebrew
-        uses: Homebrew/actions/setup-homebrew@main
-      - name: Run make
-        run: make
+        uses: Homebrew/actions/setup-homebrew@2026.12.07.1
+      - name: Bootstrap
+        run: make bootstrap deps
+      - name: Provision
+        env:
+          # mise and brew read GitHub releases; avoid the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: make provision PLAYBOOK_OPTS=-v
       - name: Idempotence Test
-        run: |
-          ansible-playbook -v -e "ansible_user=$(whoami)" ./dev-provisioning.yaml | tee idempotence-out-${{ matrix.platform }}.txt \
-          | grep -q 'changed=0.*failed=0' \
-          && (echo 'Idempotence test: pass' && exit 0) \
-          || (echo 'Idempotence test: fail' && exit 1)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: make idempotence PLAYBOOK_OPTS=-v IDEMPOTENCE_LOG=idempotence-out-${{ matrix.platform }}.txt
       - name: Archive Idempotence Test output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: idempotence-out-${{ matrix.platform }}
           path: idempotence-out-${{ matrix.platform }}.txt
-#    - name: Check Ansible connection plugins
-#      if: always()
-#      run: ansible-doc -t connection -l

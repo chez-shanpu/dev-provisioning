@@ -1,5 +1,4 @@
-exclude_paths:
-  - roles/neovim/tasks/debian.yaml
+profile: production
 skip_list:
   - command-instead-of-shell
   - ignore-errors

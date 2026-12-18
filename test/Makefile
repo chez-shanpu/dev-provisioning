@@ -1,39 +1,53 @@
-SHELL:=/bin/bash
+SHELL := /bin/bash
+.SHELLFLAGS := -e -o pipefail -c
 
-VM_NAME=dev-provisioning
-VM_OPTS=--arch x86_64
-VM_WORKDIR=--workdir ~/ghq/github.com/chez-shanpu/dev-provisioning/
+# Runs the playbook on a fresh Ubuntu VM with lima (`brew install lima`,
+# also in the Brewfile).
+VM_NAME ?= dev-provisioning
+# The Ubuntu release that CI's ubuntu-latest runs.
+VM_TEMPLATE ?= ubuntu-26.04
+# Empty for the host's architecture: Homebrew supports ARM64 Linux, so
+# the VM runs natively on Apple Silicon. Set x86_64 to match CI.
+VM_ARCH ?=
 
-.PHONY: lima
-lima:
-ifeq (, $(shell which limactl))
-	brew install lima
-else
-	@echo "lima is already exits."
-endif
+REPO_ROOT := $(abspath $(CURDIR)/..)
+# The VM mounts only this repository, read-only. The playbook runs on a
+# copy, so that .venv and collections are built inside the VM and never
+# written to the host.
+VM_REPO := ~/dev-provisioning
 
+.DEFAULT_GOAL := all
+
+.PHONY: all
+all: setup test
+
+# Create the VM if it does not exist, and start it.
 .PHONY: setup
-setup: lima
-	limactl create $(VM_OPTS) --name=$(VM_NAME) template://default
-	limactl start $(VM_NAME)
-	limactl shell $(VM_WORKDIR) $(VM_NAME) sudo apt-get update
-	limactl shell $(VM_WORKDIR) $(VM_NAME) sudo apt-get install -y make
+setup:
+	@if ! limactl list --quiet | grep -qx '$(VM_NAME)'; then \
+		limactl create --tty=false --name=$(VM_NAME) --mount-only=$(REPO_ROOT) \
+			$(if $(VM_ARCH),--arch=$(VM_ARCH)) template://$(VM_TEMPLATE); \
+	fi
+	limactl start --tty=false $(VM_NAME)
+	limactl shell --workdir=/ $(VM_NAME) bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq make rsync'
+
+# Copy the working tree, uncommitted changes included, into the VM.
+.PHONY: sync
+sync:
+	limactl shell --workdir=/ $(VM_NAME) bash -c 'rsync -a --delete \
+		--exclude=.venv/ --exclude=collections/ --exclude=.ansible/ --exclude="*.log" \
+		$(REPO_ROOT)/ $(VM_REPO)/'
+
+# Bootstrap and provision as on a new machine, then check that a second
+# run changes nothing.
+.PHONY: test
+test: sync
+	limactl shell --workdir=/ $(VM_NAME) bash -c 'cd $(VM_REPO) && make bootstrap deps provision idempotence'
 
 .PHONY: ssh
 ssh:
-	limactl shell $(VM_WORKDIR) $(VM_NAME)
-
-.PHONY: test
-test:
-	limactl shell $(VM_WORKDIR) $(VM_NAME) make dep
-	limactl shell $(VM_WORKDIR) $(VM_NAME) make provision
+	limactl shell --workdir=/ $(VM_NAME)
 
 .PHONY: clean
 clean:
-	-limactl stop $(VM_NAME)
-	limactl delete $(VM_NAME)
-
-.PHONY: all
-all: lima setup
-
-.DEFAULT_GOAL=all
+	limactl delete --force $(VM_NAME) || true

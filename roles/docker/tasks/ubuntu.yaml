@@ -3,18 +3,9 @@
   become: true
   ansible.builtin.apt:
     name:
-      - apt-transport-https
       - ca-certificates
       - curl
-      - software-properties-common
     update_cache: true
-
-- name: Obtain ubuntu codename
-  ansible.builtin.shell: lsb_release -cs
-  register: ubuntu_codename
-  check_mode: false
-  failed_when: false
-  changed_when: false
 
 - name: Create apt keyrings directory
   become: true
@@ -32,8 +23,14 @@
 
 - name: Add docker apt repository
   become: true
+  vars:
+    # Debian architecture names differ from the kernel's (x86_64, aarch64).
+    docker_apt_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(ansible_facts['architecture'], ansible_facts['architecture']) }}"
   ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ubuntu_codename.stdout }} stable"
+    repo: >-
+      deb [arch={{ docker_apt_arch }} signed-by=/etc/apt/keyrings/docker.asc]
+      https://download.docker.com/linux/ubuntu
+      {{ ansible_facts['distribution_release'] }} stable
     state: present
     update_cache: true
 

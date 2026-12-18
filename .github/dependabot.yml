@@ -1,0 +1,19 @@
+---
+# Dependabot updates only GitHub Actions, and regenerates the matching
+# entries in .github/workflows/actions.lock. Everything else is updated
+# by Renovate (renovate.json5).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"

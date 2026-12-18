@@ -1,0 +1,54 @@
+name: renovate
+on:
+  schedule:
+    # 07:17 in Asia/Tokyo, within the schedules of renovate.json5. The runs
+    # on the other days only update the open pull requests.
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+
+# Renovate uses the token of the GitHub App instead.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install aqua
+        uses: aquaproj/aqua-installer@v4.2.0
+        with:
+          aqua_version: v2.66.1
+          enable_aqua_install: "false"
+      - name: Find the aqua binary
+        id: aqua
+        run: echo "path=$(readlink -f "$(command -v aqua)")" >> "$GITHUB_OUTPUT"
+      - name: Create a token of the GitHub App
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.2
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          renovate-image: renovate/renovate:45.25.3@sha256:46f9ee693b7dddb57e3587998ad9897b0101a494787a0a5d5bfc6e305e91bd18
+          # The image has no aqua, which the postUpgradeTasks in
+          # renovate.json5 need. /home/ubuntu/bin is on the image's PATH.
+          docker-volumes: /tmp:/tmp;${{ steps.aqua.outputs.path }}:/home/ubuntu/bin/aqua:ro
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          # Commit through the API, so that GitHub signs the commits.
+          RENOVATE_PLATFORM_COMMIT: enabled
+          RENOVATE_ALLOWED_COMMANDS: '["^aqua update-checksum -prune$"]'
+          # This token has no permissions. It only raises the API rate limit.
+          RENOVATE_CUSTOM_ENV_VARIABLES: '{"AQUA_GITHUB_TOKEN": "${{ github.token }}"}'
+          # Docker Hub refuses anonymous requests after page 10. Renovate then
+          # gets no release dates, and minimumReleaseAge holds back the updates.
+          RENOVATE_DOCKER_MAX_PAGES: "10"
+          # A manual run opens pull requests without waiting for the schedule.
+          RENOVATE_FORCE: ${{ github.event_name == 'workflow_dispatch' && '{"schedule":[]}' || '{}' }}

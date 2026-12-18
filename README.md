@@ -44,6 +44,38 @@ After changing a `uses:` line, regenerate it with [`gh actions-lock`](https://gi
 
 Dependabot updates the GitHub Actions weekly, and regenerates the matching entries in `actions.lock` in the same pull request (`.github/dependabot.yml`).
 
+[Renovate](https://docs.renovatebot.com/) updates everything else weekly (`renovate.json5`). It runs in this repository's `renovate` workflow, not as the hosted app:
+
+- aqua packages (`aqua.yaml` and `aqua-checksums.json`). After editing `aqua.yaml` by hand, run `aqua update-checksum -prune`.
+- ansible-core, ansible-lint and Python (`pyproject.toml`, `uv.lock`, `.python-version`).
+- Ansible collections (`requirements.yml`).
+- Its own image (`.github/workflows/renovate.yaml`).
+
+Neither of them merges automatically, and both wait 7 days after a release before proposing it.
+
+The `renovate` workflow runs every day. It opens pull requests on Monday mornings, and only updates the open ones on the other days. A manual run opens them right away:
+
+```sh
+$ gh workflow run renovate.yaml
+```
+
+GitHub disables scheduled workflows after 60 days without activity in the repository. `gh workflow enable renovate.yaml` turns it on again.
+
+### GitHub App for Renovate
+
+The workflow uses the token of a GitHub App, since CI does not run by itself on pull requests opened with `GITHUB_TOKEN`. To set it up:
+
+1. [Create a GitHub App](https://github.com/settings/apps/new) with the webhook off and these repository permissions:
+   - Read and write: Checks, Commit statuses, Contents, Issues, Pull requests, Workflows
+   - Read-only: Administration, Dependabot alerts, Metadata
+2. Install it on this repository only.
+3. Generate a private key, and register it and the client ID:
+
+   ```sh
+   $ gh variable set RENOVATE_APP_CLIENT_ID --body <client ID>
+   $ gh secret set RENOVATE_APP_PRIVATE_KEY < <private key>.pem
+   ```
+
 ## Secret scanning
 
 `git push` runs [betterleaks](https://github.com/betterleaks/betterleaks) on the commits being pushed via `.githooks/pre-push`, and blocks the push if it finds a secret.

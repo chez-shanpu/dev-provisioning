@@ -1,0 +1,52 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    'github>aquaproj/aqua-renovate-config#2.15.0',
+  ],
+  timezone: 'Asia/Tokyo',
+  schedule: ['before 9am on monday'],
+  minimumReleaseAge: '7 days',
+  automerge: false,
+  // GitHub Actions are updated by Dependabot (.github/dependabot.yml),
+  // which also regenerates .github/workflows/actions.lock.
+  'github-actions': {
+    enabled: false,
+  },
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 9am on the first day of the month'],
+  },
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'The image that .github/workflows/renovate.yaml runs',
+      managerFilePatterns: ['/^\\.github/workflows/renovate\\.yaml$/'],
+      matchStrings: [
+        'renovate-image: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)',
+      ],
+      datasourceTemplate: 'docker',
+    },
+  ],
+  packageRules: [
+    {
+      groupName: 'aqua packages',
+      matchFileNames: ['aqua.yaml'],
+      // Renovate does not update the checksums itself. The workflow allows
+      // this command and provides aqua.
+      postUpgradeTasks: {
+        commands: ['aqua update-checksum -prune'],
+        fileFilters: ['aqua-checksums.json'],
+        executionMode: 'branch',
+      },
+    },
+    {
+      groupName: 'Python tools',
+      matchManagers: ['pep621', 'pyenv'],
+    },
+    {
+      groupName: 'Ansible collections',
+      matchManagers: ['ansible-galaxy'],
+    },
+  ],
+}

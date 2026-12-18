@@ -1,8 +1,38 @@
 ---
-- name: Setup fish in Darwin
-  ansible.builtin.include_tasks: darwin.yaml
-  when: ansible_os_family == "Darwin"
+- name: Install fish
+  community.general.homebrew:
+    name: fish
 
-- name: Setup fish in Debian
-  ansible.builtin.include_tasks: debian.yaml
-  when: ansible_os_family == "Debian"
+- name: Default to fish
+  tags: fish_chsh
+  block:
+    - name: Obtain path to fish
+      ansible.builtin.command: which fish
+      register: fish_path
+      changed_when: false
+      check_mode: false
+
+    - name: Change default shell to fish
+      become: true
+      ansible.builtin.user:
+        name: '{{ ansible_user }}'
+        shell: '{{ fish_path.stdout }}'
+
+- name: Configure fish
+  tags: fish_config
+  block:
+    - name: Create fish functions dir
+      ansible.builtin.file:
+        path: ~/.config/fish/functions
+        state: directory
+        mode: '0755'
+
+    - name: Install fisher
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/jorgebucaran/fisher/HEAD/functions/fisher.fish
+        dest: ~/.config/fish/functions/fisher.fish
+        mode: '0644'
+      register: download_result
+      until: download_result is succeeded
+      retries: 3
+      delay: 5

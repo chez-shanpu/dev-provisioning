@@ -1,28 +1,50 @@
-SHELL:=/bin/bash
+SHELL := /bin/bash
+.SHELLFLAGS := -e -o pipefail -c
 
-UNAME=$(shell uname)
-PLAYBOOK_OPTS="-vvv"
+UNAME := $(shell uname)
 
-ANSIBLE_LINT_EXCLUDE="-x indentation,unnamed-task,yaml[indentation]"
+# On a fresh machine this Makefile installs Homebrew and aqua itself,
+# so their bin directories may not be on PATH yet.
+AQUA_ROOT_DIR ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/aquaproj-aqua
+export PATH := $(AQUA_ROOT_DIR)/bin:$(PATH):/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin
 
+AQUA_BIN := $(AQUA_ROOT_DIR)/bin
+BREW ?= env brew
+AQUA ?= env aqua
+UV ?= $(AQUA_BIN)/uv
+ACTIONLINT ?= $(AQUA_BIN)/actionlint
+ANSIBLE_PLAYBOOK ?= $(UV) run --locked ansible-playbook
+ANSIBLE_GALAXY ?= $(UV) run --locked ansible-galaxy
+ANSIBLE_LINT ?= $(UV) run --locked ansible-lint
+
+PLAYBOOK := ./dev-provisioning.yaml
+PLAYBOOK_VARS := -e "ansible_user=$(shell whoami)"
+PLAYBOOK_OPTS ?=
+IDEMPOTENCE_LOG ?= idempotence.log
+
+.DEFAULT_GOAL := all
+
+.PHONY: all
+all: bootstrap deps hooks lint provision
+
+.PHONY: brew-Linux
 brew-Linux:
 	@if ! command -v brew &> /dev/null; then \
 		echo "Installing Homebrew for Linux..."; \
 		/bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; \
 		echo >> ~/.bashrc; \
 		echo 'eval "$$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"' >> ~/.bashrc; \
-		eval "$$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; \
 		sudo apt-get install -y build-essential; \
 	else \
 		echo "Homebrew is already installed"; \
 	fi
 
+.PHONY: brew-Darwin
 brew-Darwin:
 	@if ! command -v brew &> /dev/null; then \
 		echo "Installing Homebrew for macOS..."; \
 		/bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; \
 		echo 'eval "$$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile; \
-		eval "$$(/opt/homebrew/bin/brew shellenv)"; \
 	else \
 		echo "Homebrew is already installed"; \
 	fi
@@ -30,40 +52,40 @@ brew-Darwin:
 .PHONY: brew
 brew: brew-$(UNAME)
 
-python-Linux:
-	sudo apt-get update
-	sudo apt-get install -y python3
-	sudo apt-get upgrade -y python3
+# Install what is needed before the playbook can run: Homebrew and aqua.
+.PHONY: bootstrap
+bootstrap: brew
+	$(BREW) install aqua
 
-python-Darwin:
-	brew install python
-
-.PHONY: python
-python: python-$(UNAME)
-
-.PHONY: ansible
-ansible:
-	brew install ansible
-	brew install ansible-lint
-	ansible-galaxy collection install community.general
+# Install the pinned tools: uv, betterleaks and actionlint with aqua,
+# ansible-core and ansible-lint with uv, and the Ansible collections.
+.PHONY: deps
+deps:
+	$(AQUA) i -l
+	$(UV) sync --locked
+	$(ANSIBLE_GALAXY) collection install -r requirements.yml
 
 .PHONY: lint
 lint:
-	ansible-playbook -v --syntax-check ./dev-provisioning.yaml
-	ansible-lint $(ANSIBLE_LINT_EXCLUDE) $(wildcard ./*/*/*/*.yaml)
+	$(ANSIBLE_PLAYBOOK) $(PLAYBOOK_VARS) --syntax-check $(PLAYBOOK)
+	$(ANSIBLE_LINT)
+	$(ACTIONLINT)
 
 .PHONY: provision
 provision:
-	ansible-playbook $(PLAYBOOK_OPTS) -e "ansible_user=$(shell whoami)" ./dev-provisioning.yaml
+	$(ANSIBLE_PLAYBOOK) $(PLAYBOOK_VARS) $(PLAYBOOK_OPTS) $(PLAYBOOK)
 
-.PHONY: dep
-dep: brew python ansible
+# Run the playbook again and fail if it changed anything.
+.PHONY: idempotence
+idempotence:
+	$(ANSIBLE_PLAYBOOK) $(PLAYBOOK_VARS) $(PLAYBOOK_OPTS) $(PLAYBOOK) | tee $(IDEMPOTENCE_LOG)
+	@if grep -Eq 'changed=0[[:space:]]+unreachable=0[[:space:]]+failed=0' $(IDEMPOTENCE_LOG); then \
+		echo 'Idempotence test: pass'; \
+	else \
+		echo 'Idempotence test: fail'; \
+		exit 1; \
+	fi
 
 .PHONY: hooks
 hooks:
 	git config core.hooksPath .githooks
-
-.PHONY: all
-all: dep hooks lint provision
-
-.DEFAULT_GOAL=all

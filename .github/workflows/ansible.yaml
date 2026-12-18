@@ -28,11 +28,7 @@ jobs:
       - name: Run make
         run: make
       - name: Idempotence Test
-        run: |
-          ansible-playbook -v -e "ansible_user=$(whoami)" ./dev-provisioning.yaml | tee idempotence-out-${{ matrix.platform }}.txt \
-          | grep -q 'changed=0.*failed=0' \
-          && (echo 'Idempotence test: pass' && exit 0) \
-          || (echo 'Idempotence test: fail' && exit 1)
+        run: make idempotence PLAYBOOK_OPTS=-v IDEMPOTENCE_LOG=idempotence-out-${{ matrix.platform }}.txt
       - name: Archive Idempotence Test output
         if: always()
         uses: actions/upload-artifact@v4

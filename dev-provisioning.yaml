@@ -1,37 +1,38 @@
 ---
-- hosts: localhost
+- name: Provision the development machine
+  hosts: localhost
   strategy: linear
   roles:
-  - name: tools
-    tags: tools
+    - role: tools
+      tags: tools
 
-  - name: mac
-    tags: mac
-    when: ansible_os_family == "Darwin"
+    - role: mac
+      tags: mac
+      when: ansible_os_family == "Darwin"
 
-  - name: fish
-    tags: fish
+    - role: fish
+      tags: fish
 
-  - name: c
-    tags: c
+    - role: c
+      tags: c
 
-  - name: docker
-    tags: docker
+    - role: docker
+      tags: docker
 
-  - name: font
-    tags: font
+    - role: font
+      tags: font
 
-  - name: go
-    tags: go
+    - role: go
+      tags: go
 
-  - name: kubernetes
-    tags: kubernetes
+    - role: kubernetes
+      tags: kubernetes
 
-  - name: neovim
-    tags: neovim
+    - role: neovim
+      tags: neovim
 
-  - name: tmux
-    tags: tmux
+    - role: tmux
+      tags: tmux
 
-  - name: ai
-    tags: ai
+    - role: ai
+      tags: ai

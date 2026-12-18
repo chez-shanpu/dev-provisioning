@@ -2,5 +2,10 @@
 *.retry
 *.log
 
+# Installed by `make deps` and ansible-lint
+.venv/
+collections/
+.ansible/
+
 # JetBrains IDEs
 .idea/

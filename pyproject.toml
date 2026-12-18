@@ -1,0 +1,16 @@
+[project]
+name = "dev-provisioning"
+version = "0.0.0"
+description = "Python tools for running and linting the playbook"
+requires-python = ">=3.13"
+dependencies = [
+  "ansible-core==2.22.1",
+]
+
+[dependency-groups]
+dev = [
+  "ansible-lint==26.11.1",
+]
+
+[tool.uv]
+package = false

@@ -138,6 +138,7 @@
     key: InitialKeyRepeat
     type: int
     value: 15
+    check_type: false
     state: present
 
 - name: Use fn keys as function keys in external keyboards

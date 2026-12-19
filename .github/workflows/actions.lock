@@ -6,12 +6,12 @@ workflows:
     '.github/workflows/ansible.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aquaproj/aqua-installer@v4.2.0'
+        - 'aquaproj/aqua-installer@v4.2.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
-        - 'homebrew/actions@2026.12.07.1'
+        - 'homebrew/actions@2026.12.14.1'
     '.github/workflows/renovate.yaml':
         - 'actions/create-github-app-token@v3.4.0'
-        - 'aquaproj/aqua-installer@v4.2.0'
+        - 'aquaproj/aqua-installer@v4.2.1'
         - 'renovatebot/github-action@v48.0.2'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -29,9 +29,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'aquaproj/aqua-installer@v4.2.0':
-        ref: 'v4.2.0'
-        commit: 'sha1-c4b4103e24fc1a5271e45efb5e80190c7871362a'
+    'aquaproj/aqua-installer@v4.2.1':
+        ref: 'v4.2.1'
+        commit: 'sha1-966f80266c2191b1b85ff936343ebb7b6d5b9ac1'
         owner_id: 95116411
         repo_id: 400140776
     'github/gh-actions-lock@verify/v0.5.1':
@@ -39,9 +39,9 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'homebrew/actions@2026.12.07.1':
-        ref: '2026.12.07.1'
-        commit: 'sha1-b5774e604ae5b43db5b6eb59a831cb604f1ce660'
+    'homebrew/actions@2026.12.14.1':
+        ref: '2026.12.14.1'
+        commit: 'sha1-9938643fc0d849caeb9950072e7d54294e160eb2'
         owner_id: 1503512
         repo_id: 202511568
     'renovatebot/github-action@v48.0.2':

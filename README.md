@@ -42,7 +42,7 @@ The `homebrew` role installs whatever `brew bundle check` reports missing; it do
 
 ## Runtimes
 
-[mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
+[mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx, kubens and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
 
 - The `mise` role copies that file to `~/.config/mise/conf.d/dev-provisioning.toml` and runs `mise install` when something is missing. `~/.config/mise/config.toml` overrides it and is left to `mise use -g` and the dotfiles.
 - Activating mise in the shell (`mise activate fish`) belongs to the dotfiles.

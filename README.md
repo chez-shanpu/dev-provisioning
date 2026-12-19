@@ -86,7 +86,7 @@ Dependabot updates the GitHub Actions weekly, and regenerates the matching entri
 
 Neither of them merges automatically, and both wait 7 days after a release before proposing it.
 
-The `renovate` workflow runs every day. It opens pull requests on Monday mornings, and only updates the open ones on the other days. A manual run opens them right away:
+The `renovate` workflow runs on Mondays, and also updates the lock file on the first one of the month. To run it at any other time:
 
 ```sh
 $ gh workflow run renovate.yaml

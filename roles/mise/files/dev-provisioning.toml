@@ -10,3 +10,7 @@ kustomize = "5.8.3"
 node = "26.15.0"
 pnpm = "12.28.0"
 python = "3.14.11"
+
+[settings]
+go.set_gobin = false
+go.set_goroot = false

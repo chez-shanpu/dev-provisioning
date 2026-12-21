@@ -2,4 +2,4 @@
 # Docker Desktop for macOS is in the Brewfile.
 - name: Setup docker in Ubuntu
   ansible.builtin.include_tasks: ubuntu.yaml
-  when: ansible_distribution == "Ubuntu"
+  when: ansible_facts['distribution'] == "Ubuntu"

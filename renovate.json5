@@ -5,7 +5,6 @@
     'github>aquaproj/aqua-renovate-config#2.15.0',
   ],
   timezone: 'Asia/Tokyo',
-  schedule: ['before 9am on monday'],
   minimumReleaseAge: '7 days',
   automerge: false,
   // GitHub Actions are updated by Dependabot (.github/dependabot.yml),
@@ -20,7 +19,7 @@
   },
   lockFileMaintenance: {
     enabled: true,
-    schedule: ['before 9am on the first day of the month'],
+    schedule: ['* * 1-7 * *'],
   },
   customManagers: [
     {

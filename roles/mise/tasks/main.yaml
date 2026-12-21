@@ -1,7 +1,7 @@
 ---
 - name: Create the mise conf.d directory
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.config/mise/conf.d"
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/mise/conf.d"
     state: directory
     mode: '0755'
 
@@ -10,13 +10,13 @@
 - name: Put the tool versions in mise's global config
   ansible.builtin.copy:
     src: dev-provisioning.toml
-    dest: "{{ ansible_env.HOME }}/.config/mise/conf.d/dev-provisioning.toml"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/mise/conf.d/dev-provisioning.toml"
     mode: '0644'
 
 - name: Check for tools that are not installed
   ansible.builtin.command:
     cmd: mise install --dry-run-code
-    chdir: "{{ ansible_env.HOME }}"
+    chdir: "{{ ansible_facts['env']['HOME'] }}"
   register: mise_install_check
   changed_when: false
   failed_when: mise_install_check.rc not in [0, 1]
@@ -25,6 +25,6 @@
 - name: Install the tools
   ansible.builtin.command:
     cmd: mise install
-    chdir: "{{ ansible_env.HOME }}"
+    chdir: "{{ ansible_facts['env']['HOME'] }}"
   changed_when: true
   when: mise_install_check.rc == 1

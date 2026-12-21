@@ -1,9 +1,8 @@
 name: renovate
 on:
   schedule:
-    # 07:17 in Asia/Tokyo, within the schedules of renovate.json5. The runs
-    # on the other days only update the open pull requests.
-    - cron: '17 22 * * *'
+    # Mondays at 07:17 in Asia/Tokyo.
+    - cron: '17 22 * * 0'
   workflow_dispatch:
 
 # Renovate uses the token of the GitHub App instead.
@@ -50,5 +49,3 @@ jobs:
           # Docker Hub refuses anonymous requests after page 10. Renovate then
           # gets no release dates, and minimumReleaseAge holds back the updates.
           RENOVATE_DOCKER_MAX_PAGES: "10"
-          # A manual run opens pull requests without waiting for the schedule.
-          RENOVATE_FORCE: ${{ github.event_name == 'workflow_dispatch' && '{"schedule":[]}' || '{}' }}

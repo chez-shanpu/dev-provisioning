@@ -81,7 +81,7 @@
         domain: com.apple.finder
         key: NewWindowTargetPath
         type: string
-        value: "file://{{ ansible_env.HOME }}/"
+        value: "file://{{ ansible_facts['env']['HOME'] }}/"
         state: present
 
 - name: Show Status bar in Finder
@@ -138,6 +138,7 @@
     key: InitialKeyRepeat
     type: int
     value: 15
+    check_type: false
     state: present
 
 - name: Use fn keys as function keys in external keyboards

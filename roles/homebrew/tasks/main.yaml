@@ -10,7 +10,7 @@
     # brew bundle runs the first uv on PATH for the uv entries. Put
     # Homebrew's bin first: aqua's uv shim, which the Makefile puts
     # first, cannot find aqua in the environment brew runs it with.
-    PATH: "{{ homebrew_prefix.stdout }}/bin:{{ ansible_env.PATH }}"
+    PATH: "{{ homebrew_prefix.stdout }}/bin:{{ ansible_facts['env']['PATH'] }}"
   block:
     - name: Check the Brewfile
       ansible.builtin.command:

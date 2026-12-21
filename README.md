@@ -42,7 +42,7 @@ The `homebrew` role installs whatever `brew bundle check` reports missing; it do
 
 ## Runtimes
 
-[mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
+[mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx, kubens and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
 
 - The `mise` role copies that file to `~/.config/mise/conf.d/dev-provisioning.toml` and runs `mise install` when something is missing. `~/.config/mise/config.toml` overrides it and is left to `mise use -g` and the dotfiles.
 - Activating mise in the shell (`mise activate fish`) belongs to the dotfiles.
@@ -86,7 +86,7 @@ Dependabot updates the GitHub Actions weekly, and regenerates the matching entri
 
 Neither of them merges automatically, and both wait 7 days after a release before proposing it.
 
-The `renovate` workflow runs every day. It opens pull requests on Monday mornings, and only updates the open ones on the other days. A manual run opens them right away:
+The `renovate` workflow runs on Mondays, and also updates the lock file on the first one of the month. To run it at any other time:
 
 ```sh
 $ gh workflow run renovate.yaml

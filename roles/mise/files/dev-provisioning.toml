@@ -4,9 +4,14 @@
 [tools]
 go = "1.27.5"
 krew = "0.5.0"
+kubens = "0.11.0"
 kubectl = "1.37.4"
 kubectx = "0.11.0"
 kustomize = "5.8.3"
 node = "26.15.0"
 pnpm = "12.28.0"
 python = "3.14.11"
+
+[settings]
+go.set_gobin = false
+go.set_goroot = false

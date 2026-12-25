@@ -34,6 +34,7 @@ $ make provision PLAYBOOK_OPTS="--ask-become-pass --tags homebrew,fish"
 ## Homebrew packages
 
 `Brewfile` lists the formulae, casks and uv tools, with the macOS-only ones under `if OS.mac?`.
+The macOS fonts are not in it: the `font` role installs them, so `make brew-check` reports them as not listed.
 The `homebrew` role installs whatever `brew bundle check` reports missing; it does not upgrade or remove anything.
 
 - `make brew-check` compares the Brewfile with this machine: what is missing, and what is installed but not listed. It changes nothing.

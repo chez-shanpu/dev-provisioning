@@ -65,8 +65,4 @@ if OS.mac?
   cask "visual-studio-code"
   cask "wireshark-app"
   cask "zed"
-
-  cask "font-cica"
-  cask "font-powerline-symbols"
-  cask "font-ricty-diminished"
 end

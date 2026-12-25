@@ -1,0 +1,8 @@
+---
+- name: Install the fonts
+  community.general.homebrew_cask:
+    name:
+      - font-cica
+      - font-powerline-symbols
+      - font-ricty-diminished
+    state: present

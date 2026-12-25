@@ -6,7 +6,7 @@
     mode: '0755'
 
 # A conf.d fragment rather than config.toml, which is left to
-# `mise use -g` and to the dotfiles.
+# `mise use -g`.
 - name: Put the tool versions in mise's global config
   ansible.builtin.copy:
     src: dev-provisioning.toml

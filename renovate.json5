@@ -7,6 +7,9 @@
   timezone: 'Asia/Tokyo',
   minimumReleaseAge: '7 days',
   automerge: false,
+  // The workflow runs once a week, so the default of 2 PRs per hour would
+  // mean 2 PRs per week.
+  prHourlyLimit: 10,
   // GitHub Actions are updated by Dependabot (.github/dependabot.yml),
   // which also regenerates .github/workflows/actions.lock.
   'github-actions': {

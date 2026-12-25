@@ -8,14 +8,18 @@ UNAME := $(shell uname)
 AQUA_ROOT_DIR ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/aquaproj-aqua
 export PATH := $(AQUA_ROOT_DIR)/bin:$(PATH):/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin
 
+# private or work, to choose the profile's packages in the Brewfile.
+# Renamed because brew passes few variables other than HOMEBREW_* through.
+export HOMEBREW_DEV_PROFILE := $(DEV_PROFILE)
+
 AQUA_BIN := $(AQUA_ROOT_DIR)/bin
 BREW ?= env brew
 AQUA ?= env aqua
 UV ?= $(AQUA_BIN)/uv
 ACTIONLINT ?= $(AQUA_BIN)/actionlint
-ANSIBLE_PLAYBOOK ?= $(UV) run --locked ansible-playbook
-ANSIBLE_GALAXY ?= $(UV) run --locked ansible-galaxy
-ANSIBLE_LINT ?= $(UV) run --locked ansible-lint
+ANSIBLE_PLAYBOOK ?= $(UV) run --no-sync ansible-playbook
+ANSIBLE_GALAXY ?= $(UV) run --no-sync ansible-galaxy
+ANSIBLE_LINT ?= $(UV) run --no-sync ansible-lint
 
 PLAYBOOK := ./dev-provisioning.yaml
 PLAYBOOK_VARS := -e "ansible_user=$(shell whoami)"
@@ -59,10 +63,14 @@ bootstrap: brew
 
 # Install the pinned tools: uv, betterleaks and actionlint with aqua,
 # ansible-core and ansible-lint with uv, and the Ansible collections.
+# uv sync --locked fails where uv is configured with an index other than the
+# one in uv.lock. Export the locked versions and hashes instead, and install
+# them from the index of this machine.
 .PHONY: deps
 deps:
 	$(AQUA) i -l
-	$(UV) sync --locked
+	$(UV) venv --allow-existing
+	$(UV) export --quiet --frozen --no-emit-project --format requirements.txt | $(UV) pip sync --require-hashes -
 	$(ANSIBLE_GALAXY) collection install -r requirements.yml
 
 .PHONY: lint

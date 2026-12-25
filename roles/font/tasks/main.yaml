@@ -1,5 +1,4 @@
 ---
-# Fonts for macOS are in the Brewfile.
-- name: Setup font in Debian
-  ansible.builtin.include_tasks: debian.yaml
-  when: ansible_facts['os_family'] == "Debian"
+- name: Setup font in macOS
+  ansible.builtin.include_tasks: darwin.yaml
+  when: ansible_facts['os_family'] == "Darwin"

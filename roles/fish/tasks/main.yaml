@@ -13,22 +13,3 @@
       ansible.builtin.user:
         name: '{{ ansible_user }}'
         shell: '{{ fish_path.stdout }}'
-
-- name: Configure fish
-  tags: fish_config
-  block:
-    - name: Create fish functions dir
-      ansible.builtin.file:
-        path: ~/.config/fish/functions
-        state: directory
-        mode: '0755'
-
-    - name: Install fisher
-      ansible.builtin.get_url:
-        url: https://raw.githubusercontent.com/jorgebucaran/fisher/HEAD/functions/fisher.fish
-        dest: ~/.config/fish/functions/fisher.fish
-        mode: '0644'
-      register: download_result
-      until: download_result is succeeded
-      retries: 3
-      delay: 5

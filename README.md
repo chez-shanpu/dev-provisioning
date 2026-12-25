@@ -3,7 +3,6 @@
 Ansible playbook that installs tools and applies OS settings on my development machines (macOS and Debian/Ubuntu).
 
 Configuration files are not managed here.
-They live in [chez-shanpu/dotfiles](https://github.com/chez-shanpu/dotfiles) and are set up separately with chezmoi.
 The one exception is the list of language runtimes and tools for mise (see [Runtimes](#runtimes)), so that the playbook alone installs them.
 
 ## Usage
@@ -35,6 +34,7 @@ $ make provision PLAYBOOK_OPTS="--ask-become-pass --tags homebrew,fish"
 ## Homebrew packages
 
 `Brewfile` lists the formulae, casks and uv tools, with the macOS-only ones under `if OS.mac?`.
+The macOS fonts are not in it: the `font` role installs them, so `make brew-check` reports them as not listed.
 The `homebrew` role installs whatever `brew bundle check` reports missing; it does not upgrade or remove anything.
 
 - `make brew-check` compares the Brewfile with this machine: what is missing, and what is installed but not listed. It changes nothing.
@@ -44,8 +44,8 @@ The `homebrew` role installs whatever `brew bundle check` reports missing; it do
 
 [mise](https://mise.jdx.dev/) installs Go, Node.js, pnpm, Python, kubectl, kustomize, kubectx, kubens and krew at the versions in `roles/mise/files/dev-provisioning.toml`.
 
-- The `mise` role copies that file to `~/.config/mise/conf.d/dev-provisioning.toml` and runs `mise install` when something is missing. `~/.config/mise/config.toml` overrides it and is left to `mise use -g` and the dotfiles.
-- Activating mise in the shell (`mise activate fish`) belongs to the dotfiles.
+- The `mise` role copies that file to `~/.config/mise/conf.d/dev-provisioning.toml` and runs `mise install` when something is missing. `~/.config/mise/config.toml` overrides it and is left to `mise use -g`.
+- Activating mise in the shell (`mise activate fish`) is not done here.
 
 ## CI
 

@@ -30,7 +30,6 @@ brew "uv"
 brew "yq"
 
 uv "powerline-status", with: ["psutil"]
-uv "skill-seekers"
 
 if OS.mac?
   brew "age"

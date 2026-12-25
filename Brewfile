@@ -1,6 +1,10 @@
 # Homebrew packages installed by the homebrew role.
 # Compare with this machine: make brew-check
 
+# Not a Homebrew setting: the Makefile sets it from DEV_PROFILE.
+# When it is unset, only the common packages are installed.
+profile = ENV.fetch("HOMEBREW_DEV_PROFILE", nil)
+
 # Common to macOS and Linux
 brew "aqua"
 brew "bat"
@@ -27,8 +31,6 @@ if OS.mac?
   brew "coreutils"
   brew "curl"
   brew "d2"
-  brew "exiftool"
-  brew "ffmpeg"
   brew "fzf"
   brew "git-delta"
   brew "gnu-sed"
@@ -40,7 +42,6 @@ if OS.mac?
   brew "nmap"
   brew "procs"
   brew "starship"
-  brew "tailscale"
   brew "tree"
   brew "watch"
   brew "yq"
@@ -49,20 +50,32 @@ if OS.mac?
   cask "1password-cli"
   cask "alfred"
   cask "codex"
-  cask "discord"
-  cask "docker-desktop"
   cask "elgato-stream-deck"
   cask "ghostty"
   cask "gitify"
-  cask "google-chrome"
   cask "jetbrains-toolbox"
   cask "karabiner-elements"
-  cask "notion"
   cask "obsidian"
-  cask "ollama-app"
   cask "slack"
-  cask "tailscale-app"
   cask "visual-studio-code"
   cask "wireshark-app"
   cask "zed"
+end
+
+# Private machines only
+if OS.mac? && profile == "private"
+  brew "exiftool"
+  brew "ffmpeg"
+  brew "tailscale"
+
+  cask "discord"
+  cask "docker-desktop"
+  cask "google-chrome"
+  cask "notion"
+  cask "ollama-app"
+  cask "tailscale-app"
+end
+
+# Work machines only
+if OS.mac? && profile == "work"
 end

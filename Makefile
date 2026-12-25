@@ -8,6 +8,10 @@ UNAME := $(shell uname)
 AQUA_ROOT_DIR ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/aquaproj-aqua
 export PATH := $(AQUA_ROOT_DIR)/bin:$(PATH):/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin
 
+# private or work, to choose the profile's packages in the Brewfile.
+# Renamed because brew passes few variables other than HOMEBREW_* through.
+export HOMEBREW_DEV_PROFILE := $(DEV_PROFILE)
+
 AQUA_BIN := $(AQUA_ROOT_DIR)/bin
 BREW ?= env brew
 AQUA ?= env aqua

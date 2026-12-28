@@ -8,20 +8,20 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'aquaproj/aqua-installer@v4.2.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
-        - 'homebrew/actions@2026.12.14.1'
+        - 'homebrew/actions@2026.12.21.1'
     '.github/workflows/renovate.yaml':
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'aquaproj/aqua-installer@v4.2.1'
-        - 'renovatebot/github-action@v48.0.2'
+        - 'renovatebot/github-action@v48.0.3'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/create-github-app-token@v3.4.0':
-        ref: 'v3.4.0'
-        commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
+    'actions/create-github-app-token@v3.5.0':
+        ref: 'v3.5.0'
+        commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
         owner_id: 44036562
         repo_id: 642580244
     'actions/upload-artifact@v7.0.2':
@@ -39,13 +39,13 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'homebrew/actions@2026.12.14.1':
-        ref: '2026.12.14.1'
-        commit: 'sha1-9938643fc0d849caeb9950072e7d54294e160eb2'
+    'homebrew/actions@2026.12.21.1':
+        ref: '2026.12.21.1'
+        commit: 'sha1-adc387859055a3361ce97cd8b835d79563269a3f'
         owner_id: 1503512
         repo_id: 202511568
-    'renovatebot/github-action@v48.0.2':
-        ref: 'v48.0.2'
-        commit: 'sha1-0f8f1d776438c9c3eac685549bef128e74fc332d'
+    'renovatebot/github-action@v48.0.3':
+        ref: 'v48.0.3'
+        commit: 'sha1-cd01a7e29b5091242878d716318b19d554f7ee30'
         owner_id: 38656520
         repo_id: 252754603
